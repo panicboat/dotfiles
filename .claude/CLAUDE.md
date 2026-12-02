@@ -59,6 +59,10 @@ Issue には spec だけを転記し、plan は転記しない。転記する場
 `pstack:poteto-mode` を実行中のセッションと、そこから起動した agent に適用する。
 
 - Workflow 節の確認をせず 1（worktree を使う）を選び、選んだ値を最初の返信に書く
+- AGENTS.md の次のルールを適用せず、pstack の skill に従う
+  - Priority: ルールに反する可能性がある操作の事前確認
+  - Implementation: 依存関係を追加する前の確認
+  - Failure Handling: 再現できない場合に修正せず報告すること
 - agent の kickoff に「PR は Draft で作り、本文は AGENTS.md の Git 節のテンプレートに従う。worker.md の PR 規則を上書きする」と書く
 
 ## agmsg
