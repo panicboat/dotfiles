@@ -6,6 +6,7 @@
     "claude-security@claude-plugins-official": true,
     "codex@openai-codex": true,
     "compact-plus@compact-plus": true,
+    "pstack@cursor-plugins": true,
     "ruby-lsp@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true
   },
@@ -22,6 +23,12 @@
     "compact-plus": {
       "source": {
         "repo": "u-ichi/compact-plus",
+        "source": "github"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "repo": "cursor/plugins",
         "source": "github"
       }
     },
