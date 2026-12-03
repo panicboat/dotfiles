@@ -69,7 +69,6 @@
 - skill 名は `delegated-development`
 - Codex は `codex exec` を直接使う（Codex plugin は使わない）
 - `bound` で打ち切られたら同じセッションに 1 回だけ自動で続行を依頼し、2 回目の打ち切りでユーザーに報告する
-- Antigravity CLI（`agy`）は adapter にしない（Adding an Adapter 参照）
 
 ## Design
 
@@ -190,9 +189,7 @@ CLI を adapter に加える前に、次をすべて満たすことを確かめ�
 4. worktree 内で `git commit -s` まで完了できる
 5. 打ち切りで子孫プロセスが残らない（CLI 自身の timeout か `bound.pl`）
 
-Antigravity CLI（`agy` 1.5.12）は 2〜5 を満たすことを確認した（`-p --output-format json` の `conversation_id`、`--conversation` での再開、worktree での commit、`--print-timeout` 時の子プロセス終了と終了コード 3）。
-ただし 1 を満たさないため adapter にしない。
-[Antigravity Terms](https://antigravity.google/terms) Section 6 が "using third party software, tools, or services to access the Service" と "using the Service in connection with products not provided by us" を停止・解約事由とし、[Gemini CLI FAQ](https://geminicli.com/docs/resources/faq/) が Claude Code を名指しして第三者ツールからの OAuth 利用を "direct violation" としている（2026-11-20 調査）。
+Antigravity CLI（`agy` 1.5.20）は 1〜5 を満たし、adapter にしている。[Antigravity Terms](https://antigravity.google/terms) Section 6 と [FAQ](https://antigravity.google/docs/faq) が無改変の harness を headless で他の harness から tool / subagent として呼ぶことを permitted としている（2026-12-03 確認）。
 
 ### Prerequisites
 

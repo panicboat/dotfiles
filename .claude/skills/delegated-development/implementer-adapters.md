@@ -16,7 +16,7 @@ SKILL.md は subcommand だけを呼び、CLI 固有のフラグ・出力形式�
 - どの subcommand も、作業対象ディレクトリ（`PROJECT`）へ `cd` した shell から呼ばれる
 - 打ち切り線は adapter の責務で、`run` / `resume` は環境変数 `WAIT_BUDGET`（既定 1800 秒）で必ず終わる。CLI 固有の打ち切り表現は終了コード 142 に正規化する
 - CLI 自身に子孫プロセスまで止める打ち切りが無ければ、`bound.pl <seconds> <command> [args...]` で包む。`bound.pl` は時間切れで子孫プロセスを再帰的に TERM → KILL して 142 で終わり、時間内なら子の終了コードを返す
-- 出力の解析は jq を使わず grep / sed で行う（新しい依存を足さない）
+- 出力の解析は jq を使わず grep / sed で行い、JSON 文字列のデコードが要る場合だけ perl core の `JSON::PP` を使う（`bound.pl` が perl を前提にしているため新しい依存にならない）
 
 ## Adding an Adapter
 
@@ -41,9 +41,9 @@ CLI 1 つにつき 1 行。
 | CLI | version | checked | 判定 | 参照 |
 |---|---|---|---|---|
 | codex | 0.169.0 | 2026-11-20 | 採用（公式 docs がスクリプト / CI 用途を案内） | https://developers.openai.com/codex/noninteractive |
-| agy | 1.5.12 | 2026-11-20 | 不採用（Terms Section 6: third party tools / products not provided by us） | https://antigravity.google/terms , https://geminicli.com/docs/resources/faq/ |
+| agy | 1.5.20 | 2026-12-03 | 採用（Terms Section 6 が headless での tool / subagent 呼び出しを permitted としている） | https://antigravity.google/terms , https://antigravity.google/docs/faq |
 
 codex adapter は `~/.codex/config.toml` の `approval_policy = "never"` と `sandbox_mode = "danger-full-access"` を前提とし、skill はこれらのフラグを渡さない（`workspace-write` では worktree 内の commit が `.git/worktrees/<name>/index.lock` で失敗する）。
 
-`agy` は条件 2〜5 を満たす（`-p --output-format json` の `conversation_id`、`--conversation` での再開、worktree での commit、`--print-timeout` 時の子プロセス終了と終了コード 3）が、条件 1 を満たさない。
-Antigravity Terms Section 6 が "using third party software, tools, or services to access the Service" と "using the Service in connection with products not provided by us" を停止・解約事由とし、Gemini CLI FAQ が Claude Code を名指しして第三者ツールからの OAuth 利用を "direct violation" としている。
+agy adapter は `~/.gemini/antigravity-cli/settings.json` の `"toolPermission": "always-proceed"` を前提とし、skill は許可系のフラグを渡さない。
+Antigravity Terms Section 6 は、無改変の harness を "calling it as a tool or subagent from another harness" することを permitted とし、OAuth トークン等の第三者ソフトでの直接利用・runtime の改変や迂回・raw model proxy 化・entitlement の共有を禁じている。
