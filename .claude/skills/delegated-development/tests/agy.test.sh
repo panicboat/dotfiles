@@ -38,8 +38,8 @@ assert_eq resume_builds_conversation_argv "$(printf -- '--output-format\nstream-
 assert_eq session_id_reads_init_event stub-conv-1 "$("$ADAPTER" session_id "$T/out")"
 assert_eq last_message_reads_response "stub final message" "$("$ADAPTER" last_message "$T/out")"
 
-STUB_RESPONSE='"line1\nsay \"hi\" <ok> \\done 日本語\n"' "$ADAPTER" run "$T/out10" x
-assert_eq last_message_decodes_response $'line1\nsay "hi" <ok> \\done 日本語' "$("$ADAPTER" last_message "$T/out10")"
+STUB_RESPONSE='"line1\nsay \"hi\" \u003cok\u003e \u0026 \ud83d\ude00 \\done 日本語\n"' "$ADAPTER" run "$T/out10" x
+assert_eq last_message_decodes_response $'line1\nsay "hi" <ok> & 😀 \\done 日本語' "$("$ADAPTER" last_message "$T/out10")"
 
 # SC2016: single-quoted $HOME is the literal prompt under test.
 # shellcheck disable=SC2016
