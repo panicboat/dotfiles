@@ -1,6 +1,6 @@
 ---
 name: delegated-development
-description: 実装 plan を実行するとき、implementer を外部 CLI エージェント（adapter: 現在は Codex）に非対話モードで委譲してトークン使用量を分散する。superpowers:subagent-driven-development の実行構造（タスクごとの実装 → タスクレビュー → 最終レビュー）は維持し、implementer 周りだけを置き換える。plan の実行方式として delegated-development が選択されたときに使用する。
+description: 実装 plan を実行するとき、implementer を外部 CLI エージェント（adapter: Codex・Antigravity CLI）に非対話モードで委譲してトークン使用量を分散する。superpowers:subagent-driven-development の実行構造（タスクごとの実装 → タスクレビュー → 最終レビュー）は維持し、implementer 周りだけを置き換える。plan の実行方式として delegated-development が選択されたときに使用する。
 ---
 
 # Delegated Development
