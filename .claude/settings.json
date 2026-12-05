@@ -1,5 +1,9 @@
 {
   "agentPushNotifEnabled": true,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "effortLevel": "xhigh",
   "enabledPlugins": {
     "agmsg@fujibee-agmsg": true,
@@ -44,6 +48,20 @@
         "source": "github"
       }
     }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"$HOME/.claude/hooks/gh-guard.py\"",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ]
   },
   "inputNeededNotifEnabled": true,
   "language": "Japanese",
