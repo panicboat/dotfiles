@@ -7,6 +7,7 @@
 	updateRefs = true
 [push]
 	default = current
+	autoSetupRemote = true
 [fetch]
 	prune = true
 [status]
@@ -17,6 +18,8 @@
 	ignorecase = false
 	editor = code --wait
 	hooksPath = ~/.githooks
+[alias]
+	wt = "!f() { [ $# -eq 1 ] || { echo 'usage: git wt <branch>' >&2; return 2; }; common=$(git rev-parse --path-format=absolute --git-common-dir) && git fetch -q origin && base=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || { git remote set-head origin --auto >/dev/null && git symbolic-ref --short refs/remotes/origin/HEAD; }) && { grep -qx '/.worktrees/' \"$common/info/exclude\" 2>/dev/null || { mkdir -p \"$common/info\" && echo '/.worktrees/' >>\"$common/info/exclude\"; }; } && git worktree add -b \"$1\" \"$(dirname \"$common\")/.worktrees/$(echo \"$1\" | tr / -)\" \"$base\"; }; f"
 [interactive]
 	diffFilter = --color-only
 [merge]
