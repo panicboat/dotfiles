@@ -110,13 +110,19 @@ message_count() {
   sqlite3 "$H/db/messages.db" "SELECT COUNT(*) FROM messages;"
 }
 
+# Builds of sqlite differ in whether a reader creates or removes -wal/-shm, so the digest covers data, not files.
 fixture_digest() {
   (
     cd "$H" || exit 1
-    find . -print | LC_ALL=C sort
-    # Every WAL reader updates read marks in messages.db-shm, which holds no durable data.
-    find . -type f ! -name '*-shm' -exec cksum {} + | LC_ALL=C sort
+    find . ! -name '*.db' ! -name '*.db-*' -print | LC_ALL=C sort
+    find . -type f ! -name '*.db' ! -name '*.db-*' -exec cksum {} + | LC_ALL=C sort
+    if [ -e db/messages.db ]; then sqlite3 db/messages.db .dump; fi
   ) | cksum
+}
+
+drop_wal_side_files() {
+  sqlite3 "$H/db/messages.db" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null
+  rm -f "$H/db/messages.db-wal" "$H/db/messages.db-shm"
 }
 
 run_cleanup() {
@@ -295,6 +301,13 @@ test_missing_sqlite3_with_db_exits_2() {
   grep -q '^missing: sqlite3' "$ERR" || fail "stderr does not name sqlite3"
 }
 
+test_plan_reads_db_without_wal_side_files() {
+  normal_fixture
+  drop_wal_side_files
+  run_cleanup plan
+  expect_rc 0
+}
+
 test_plan_does_not_write() {
   local before
   normal_fixture
@@ -319,6 +332,7 @@ run_case test_missing_db_removes_teams_only
 run_case test_missing_teams_dir_deletes_orphan_messages
 run_case test_missing_scripts_dir_exits_2
 run_case test_missing_sqlite3_with_db_exits_2
+run_case test_plan_reads_db_without_wal_side_files
 run_case test_plan_does_not_write
 run_case test_apply_without_fingerprint_is_usage_error
 

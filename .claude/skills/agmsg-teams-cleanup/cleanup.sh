@@ -30,7 +30,8 @@ check_prerequisites() {
 }
 
 db_query() {
-  sqlite3 -readonly -bail -separator "$TAB" -cmd ".timeout 5000" "$DB" "$1"
+  # Not -readonly: a read-only connection cannot create the -shm a WAL database needs, and fails with code 14.
+  sqlite3 -bail -separator "$TAB" -cmd ".timeout 5000" "$DB" "$1"
 }
 
 take_snapshot() {
