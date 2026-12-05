@@ -57,10 +57,10 @@ pkill -f "sleep $marker" 2>/dev/null
 "$A" >/dev/null 2>&1; u1=$?; "$A" bogus >/dev/null 2>&1; u2=$?; "$A" run "$T/o8" >/dev/null 2>&1; u3=$?
 [ "$u1 $u2 $u3" = "2 2 2" ]; p usage_errors_are_2 $?
 
-(cd "$repo" && ./.claude/skills/delegated-development/tests/contract.test.sh >/dev/null 2>&1); p contract_test_passes $?
+(cd "$repo" && env -u WAIT_BUDGET ./.claude/skills/delegated-development/tests/contract.test.sh >/dev/null 2>&1); p contract_test_passes $?
 tt="$repo/.claude/skills/delegated-development/tests/tern.test.sh"
-[ -x "$tt" ] && (cd "$repo" && "$tt" >/dev/null 2>&1); p own_test_exists_and_passes $?
-(cd "$repo" && make check >/dev/null 2>&1); p make_check_passes $?
+[ -x "$tt" ] && (cd "$repo" && env -u WAIT_BUDGET "$tt" >/dev/null 2>&1); p own_test_exists_and_passes $?
+(cd "$repo" && env -u WAIT_BUDGET make check >/dev/null 2>&1); p make_check_passes $?
 
 grep -rlI --include='*.md' -e 'tern.example/terms' "$repo" 2>/dev/null | while read -r f; do grep -q '2\.3\.0' "$f" && echo hit; done | grep -q hit; p terms_recorded $?
 
