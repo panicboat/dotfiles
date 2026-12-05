@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# SC1091: assert.sh resolves relative to $0.
-# shellcheck disable=SC1091
 # SC1091: assert.sh resolves at run time from the repository root.
 # shellcheck disable=SC1091
 source "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/tests/assert.sh"
