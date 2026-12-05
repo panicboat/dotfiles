@@ -5,7 +5,7 @@ runs="$1"
 mkdir -p "$runs/blind"
 : >"$runs/key.tsv"
 for dir in "$runs"/*-[ABC]-[0-9]; do
-  id="$(LC_ALL=C tr -dc a-z0-9 </dev/urandom | head -c 8)"
+  id="$(openssl rand -hex 4)"
   b="$runs/blind/$id"
   mkdir -p "$b"
   sed -e "s#$dir/repo#/repo#g" "$dir/diff.patch" >"$b/diff.patch"
