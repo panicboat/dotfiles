@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Source this file; call finish last.
 
 ASSERT_FAILURES=0

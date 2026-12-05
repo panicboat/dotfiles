@@ -12,3 +12,6 @@ test:
 lint:
 	shellcheck $(SCRIPTS)
 	perl -c .claude/skills/delegated-development/bound.pl
+	@# core.filemode=false in .gitconfig makes git record new scripts without the executable bit.
+	@bad=$$(git ls-files -s -- .claude .githooks tests | awk '$$1=="100644" {print $$4}' | while read -r f; do head -c2 "$$f" | grep -q '#!' && echo "$$f"; done); \
+	[ -z "$$bad" ] || { printf 'tracked without the executable bit (git update-index --chmod=+x):\n%s\n' "$$bad"; exit 1; }
