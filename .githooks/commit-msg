@@ -3,10 +3,23 @@ set -euo pipefail
 
 hook_name="$(basename "$0")"
 
-# AGENTS.md prohibits Co-Authored-By in commit messages regardless of tooling defaults.
-if [ "$hook_name" = "commit-msg" ] && grep -qi '^co-authored-by:' "$1"; then
-  echo "commit-msg hook: 'Co-Authored-By' is prohibited by AGENTS.md. Remove it from the commit message." >&2
-  exit 1
+if [ "$hook_name" = "commit-msg" ]; then
+  message="$(sed -e '/^# -\{8,\} >8 -\{8,\}$/,$d' -e '/^#/d' "$1")"
+  errors=()
+  if grep -qi '^co-authored-by:' <<<"$message"; then
+    errors+=("remove the Co-Authored-By trailer")
+  fi
+  # Merge commits are exempt: git merge and git pull write their own message without a trailer.
+  if [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && ! grep -q '^Signed-off-by: ' <<<"$message"; then
+    errors+=("add a Signed-off-by trailer (git commit -s)")
+  fi
+  if perl -CSD -ne 'exit 1 if /[\p{Han}\p{Hiragana}\p{Katakana}\x{3000}-\x{303F}\x{FF00}-\x{FFEF}]/' <<<"$message"; then :; else
+    errors+=("write the commit message in English")
+  fi
+  if [ ${#errors[@]} -gt 0 ]; then
+    printf 'commit-msg hook: %s\n' "${errors[@]}" >&2
+    exit 1
+  fi
 fi
 
 # Chain to the invoking repository's own hook at the default location, if any.
