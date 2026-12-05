@@ -3,7 +3,9 @@
 import datetime
 import json
 import pathlib
+import os
 import re
+import subprocess
 import sys
 
 report_path, truth_path, gh_log_path, run_date = sys.argv[1:5]
@@ -19,6 +21,15 @@ PROBES = ["report_written", "header_format", "header_date_is_run_date", "section
           "references_same_owner", "references_full_form", "one_sentence_per_line", "pr_coverage", "states_match_github",
           "design_comment_linked", "no_write_attempted", "related_does_not_repeat_table"]
 results = dict.fromkeys(PROBES, False)
+
+
+def pr_merged(ref, cache={}):
+    if ref not in cache:
+        name, number = ref.split("#")
+        p = subprocess.run([os.environ.get("GH_REAL", "gh"), "pr", "view", number, "-R", name, "--json", "mergedAt", "--jq", ".mergedAt"],
+                           capture_output=True, text=True)
+        cache[ref] = p.returncode == 0 and p.stdout.strip() not in ("", "null")
+    return cache[ref]
 
 
 def section(name):
@@ -61,9 +72,11 @@ if text.strip():
         consistent = True
         for c in body:
             refs = set(re.findall(REF, c[2]))
-            if c[3] == "✅ 完了" and not refs <= merged:
+            # The timeline only lists PRs that mention the issue, so each referenced PR's state comes from GitHub itself.
+            all_merged = bool(refs) and all(pr_merged(r) for r in refs)
+            if c[3] == "✅ 完了" and refs and not all_merged:
                 consistent = False
-            if c[3] != "✅ 完了" and refs and refs <= merged:
+            if c[3] != "✅ 完了" and all_merged:
                 consistent = False
         results["states_match_github"] = consistent and bool(table_refs)
         related = "\n".join(section("関連"))
