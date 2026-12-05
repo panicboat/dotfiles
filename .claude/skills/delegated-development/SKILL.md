@@ -11,7 +11,6 @@ CLI ごとの差（起動・再開・結果の取り出し・打ち切り）は 
 
 以下、`<SKILL_DIR>` は Skill tool がこの skill の読み込み時に表示する base directory の絶対パスを指す。
 Bash の変数は呼び出しを跨いで残らないため、コマンド中の `<SKILL_DIR>`・`<PROJECT>`・`<OUT>`・`<BASE>` は変数参照にせず、値（パスは絶対パス、`BASE` は commit hash）に置き換えて書く。
-adapter に渡す prompt は英単語で始める（adapter は prompt を位置引数で CLI に渡すため、`-` で始まると CLI のフラグとして解釈される）。
 
 ## Prerequisites
 
@@ -67,8 +66,6 @@ fresh-per-task を強制すると、機械的な rename / config 更新の連続
 
 **バッチ境界**: 次のバッチは新規 `run` で始める（fresh-per-batch）。前のバッチの session id を resume しない。
 
-バッチにしない場合は 1 task = 1 セッションで、Dispatch / Await / Redispatch はどちらでも同じ手順で成立する。
-
 ## Dispatch
 
 タスク（またはバッチ）ごとに実行する。完了条件: adapter の `run` が background task として起動し、その task id を記録したこと。
@@ -78,8 +75,6 @@ fresh-per-task を強制すると、機械的な rename / config 更新の連続
 - 検証が本当に実行を要求しているか読み直す（`bin/codegen` の存在確認と実行は別物）
 - 実行必須なら controller が依存を先に整えるか、`test -d`, `grep -n`, `bash -n` 等の**構造検証に差し替えた指示**を dispatch に書く
 - 差し替えたら「実際に走らせるかは開発者に任せる」ことを report / plan の Validation セクションに **既知の限界として明記**させる
-
-これを飛ばすと implementer が BLOCKED を上げ、Redispatch で controller が差し替えを裁定することになる。
 
 1. BASE commit（`git rev-parse HEAD`）を記録し、SDD の task-brief script で brief file を生成する
 2. dispatch-prompt.md の `{{...}}` をすべて埋め、brief と同じディレクトリに `task-N-dispatch.md` として書く。report file は SDD の命名（brief `task-N-brief.md` → report `task-N-report.md`）で同じディレクトリに置く
@@ -150,7 +145,3 @@ SDD の Red Flags に加えて、以下をしてはならない。
 
 - adapter を介さずに CLI を直接起動する（打ち切り線と終了コードの正規化が外れる）
 - adapter を Bash の前景で起動する（前景は 10 分上限で切られる）
-- バッチ境界を跨いで同じセッションを resume する（fresh-per-batch を壊す）
-- Redispatch 4 の `run` の条件に当たらない質問・fix を新規 `run` で行う（session id があるなら `resume` で文脈を保つ）
-- 実行依存の validation を dispatch 前に潰さない（Dispatch 前チェック参照）
-- 環境不備を implementer に install / setup で埋めさせる（依存を追加するかは controller の裁定事項）

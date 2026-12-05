@@ -7,6 +7,13 @@ usage() {
   exit 2
 }
 
+# The CLI takes the prompt as a positional argument, where a leading dash would parse as a flag.
+check_prompt() {
+  case "$1" in
+    -*) echo "${0##*/}: prompt must not start with -" >&2; exit 2 ;;
+  esac
+}
+
 [ $# -ge 1 ] || usage
 subcommand="$1"
 shift
@@ -18,12 +25,14 @@ case "$subcommand" in
   run)
     [ $# -eq 2 ] || usage
     out="$1" prompt="$2"
+    check_prompt "$prompt"
     # exec keeps bound.pl as this process so a TERM to the adapter reaches its sweep; </dev/null avoids openai/codex#20919.
     exec "$BOUND" "$WAIT_BUDGET" codex exec --json -o "$out.last" "$prompt" </dev/null >"$out.jsonl"
     ;;
   resume)
     [ $# -eq 3 ] || usage
     session_id="$1" out="$2" prompt="$3"
+    check_prompt "$prompt"
     exec "$BOUND" "$WAIT_BUDGET" codex exec resume "$session_id" --json -o "$out.last" "$prompt" </dev/null >"$out.jsonl"
     ;;
   session_id)

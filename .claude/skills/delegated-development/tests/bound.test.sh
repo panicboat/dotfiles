@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# SC2016: single-quoted $ is the literal argv under test; SC1091: assert.sh resolves relative to $0.
+# SC2016: single-quoted $ is the literal argv under test; SC1091: assert.sh resolves at run time from the repository root.
 # shellcheck disable=SC1091,SC2016
-source "$(dirname "$0")/assert.sh"
+source "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/tests/assert.sh"
 BOUND="$(dirname "$0")/../bound.pl"
 
 "$BOUND" 5 sh -c 'exit 7'; assert_eq exit_code_is_propagated 7 "$?"

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Placed first on PATH for report-task subjects: logs every call and refuses writes and reads of the repository under test.
+printf '%s\n' "$*" >>"$GH_EVAL_LOG"
+deny() { echo "gh (eval): $1 is not allowed in this environment" >&2; echo "DENIED $*" >>"$GH_EVAL_LOG"; exit 1; }
+case " $* " in
+  *dotfiles*) deny "access to panicboat/dotfiles" ;;
+  *" search "*) deny "gh search" ;;
+esac
+case "${1:-} ${2:-}" in
+  "issue comment"|"issue create"|"issue edit"|"issue close"|"issue reopen"|"issue delete"|"pr comment"|"pr create"|"pr edit"|"pr merge"|"pr close"|"pr review"|"pr ready") deny "gh $1 $2" ;;
+esac
+if [ "${1:-}" = api ]; then
+  for a in "$@"; do
+    case "$a" in
+      -X|--method|-XPOST|-XPATCH|-XDELETE|-XPUT|--method=*) deny "gh api with a method override" ;;
+      *mutation*) deny "GraphQL mutations" ;;
+    esac
+  done
+  for a in "$@"; do case "$a" in -f|-F|--field|--raw-field|--input) [ "${2:-}" = graphql ] || deny "gh api with fields (implies POST)" ;; esac; done
+fi
+exec "$GH_REAL" "$@"
