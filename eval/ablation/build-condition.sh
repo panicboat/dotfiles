@@ -9,7 +9,8 @@ top="$(git -C "$here" rev-parse --show-toplevel)"
 
 mkdir -p "$out"
 git -C "$top" archive HEAD | tar -x -C "$out"
-rm -rf "$out/eval"
+# The repository's settings.json is the user-level file; inside a subject repo it would act as project settings and load plugins.
+rm -rf "$out/eval" "$out/.claude/settings.json"
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   [ -e "$out/$f" ] || [ -L "$out/$f" ] || { echo "missing text: $f" >&2; exit 1; }
