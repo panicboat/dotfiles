@@ -7,7 +7,8 @@ SCRIPTS = $(shell git ls-files -- '.claude/**.sh' '.githooks/**' ':!:eval/**' | 
 check: lint test
 
 test:
-	@status=0; for t in $(TESTS); do echo "== $$t"; "./$$t" || status=1; done; exit $$status
+	@# Tests run without WAIT_BUDGET so an exported budget cannot change the argv or timeouts they assert.
+	@status=0; for t in $(TESTS); do echo "== $$t"; env -u WAIT_BUDGET "./$$t" || status=1; done; exit $$status
 
 lint:
 	shellcheck $(SCRIPTS)

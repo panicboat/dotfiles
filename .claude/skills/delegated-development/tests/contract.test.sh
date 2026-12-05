@@ -62,6 +62,8 @@ STUBEOF
   "$adapter" last_message "$T/missing"; assert_eq "$cli.last_message_missing_fails" 1 "$(( $? != 0 ))"
 
   ! grep -qw jq "$adapter"; assert_eq "$cli.parses_without_jq" 0 "$?"
+  [ -x "$ADAPTERS_DIR/../tests/$cli.test.sh" ]; assert_eq "$cli.has_own_test" 0 "$?"
+  grep -q "^| $cli |" "$ADAPTERS_DIR/../implementer-adapters.md"; assert_eq "$cli.has_terms_check_row" 0 "$?"
 done
 
 finish

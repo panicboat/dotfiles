@@ -16,7 +16,7 @@ CLI を adapter に加える前に、テストで確かめられない次の 3 �
 2. 再開用のセッション ID でセッションを再開すると文脈が保たれる
 3. worktree 内で `git commit -s` まで完了できる
 
-満たしたら `adapters/<cli>.sh`、`tests/<cli>.test.sh`（stub CLI で引数の組み立て・`session_id` と `last_message` の抽出を検証する）、Terms Check の表の 1 行を追加し、`make test` を通す。
+満たしたら `adapters/<cli>.sh` を追加して `make test` を通す（契約テストが `tests/<cli>.test.sh` と Terms Check の行を求める）。
 
 ## Terms Check
 

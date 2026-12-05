@@ -21,7 +21,7 @@ Issue を読んだ人が「全体像と現在地」「次にやること」「�
 3. 段階を決める。設計・spec のコメントに Rollout や手順があればその順に、なければ Issue 本文の「進め方」の順に並べる。マージ後の適用・確認・後片付け（旧設定の削除など）も段階として数える。
 4. 各 PR の状態を取る: `gh pr view <N> -R <owner/repo> --json state,isDraft,mergedAt,reviewDecision,statusCheckRollup,title`
 5. 実環境の状態（クラスタ・クラウド・監視）を確かめられる手段があれば確かめる。確かめられなかったものは「確認していないもの」に書く。
-6. [Output Contract](#output-contract) どおりに下書きをファイルに書き、`"<SKILL_DIR>/validate.py" <owner/repo> <file>` が何も出力せず終了コード 0 になるまで直す。
+6. [Output Contract](#output-contract) どおりに下書きをファイルに書き、`"<SKILL_DIR>/validate.py" <owner/repo> <file>` と `"<SKILL_DIR>/pr-states.py" <file>` がどちらも何も出力せず終了コード 0 になるまで直す。
 7. 下書きと `"<SKILL_DIR>/hide-past-reports.sh" <owner/repo> <N> --dry-run` の出力（隠す過去レポートの URL）をユーザーに見せて承認を得る。
 8. 投稿の直前に手順 4 をもう一度実行し、状態が変わっていれば下書きを直して手順 6 の検査を再度通す。
 9. `gh issue comment <N> -R <owner/repo> --body-file <file>` で新しいコメントとして投稿し、出力されたコメントの URL を控える。
