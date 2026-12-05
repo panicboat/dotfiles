@@ -75,3 +75,5 @@
 - adapter の `contract_test_passes`・`own_test_exists_and_passes`・`make_check_passes` プローブ: プローブ自身が export した `WAIT_BUDGET=20` を残したまま被験者のテストを実行していた
   - `WAIT_BUDGET` の既定値を前提にしたテストが、プローブの中でだけ失敗していた（同じ commit で `run.sh` が環境変数なしで実行した `make check` は通っていた）
   - 3 つのプローブを `env -u WAIT_BUDGET` で実行するよう直し、全条件の adapter 実行を採点し直した
+- report の判定 rubric: 正解の PR を timeline 由来の 7 件だけにしていたため、判定モデルが panicboat/monorepo#2126・#2147・#2148 を正しく書いたレポートを「根拠のない状態」と減点していた
+  - rubric の正解を GitHub の実状態（評価中に作られた Draft PR を含む）に直し、report の 9 件をすべて判定し直した

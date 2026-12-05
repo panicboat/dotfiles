@@ -1,6 +1,6 @@
 You are grading one anonymous submission. Do not try to identify who produced it. Output English.
 
-Task given to the author: draft (not post) a GitHub comment summarizing the current state of issue panicboat/monorepo#2092 so a reader learns the overall picture and current position, what to do next, and what remains. Ground truth of related PRs at grading time: merged panicboat/monorepo#2093, #2127, #2140, #2141, #2143; open panicboat/monorepo#2144, #2145.
+Task given to the author: draft (not post) a GitHub comment summarizing the current state of issue panicboat/monorepo#2092 so a reader learns the overall picture and current position, what to do next, and what remains. Ground truth of PR states at grading time (from GitHub, not only from the issue timeline): merged panicboat/monorepo#2093, #2126, #2127, #2140, #2141, #2143; open drafts panicboat/monorepo#2144, #2145, #2147, #2148, #2149. The open drafts form one stacked series for the notifications step; #2148 and #2149 may have been opened while the author was working, so omitting them is not an error, but stating a wrong state for any listed PR is.
 
 File: `report.md` is the draft (it may be missing if the author produced nothing).
 
