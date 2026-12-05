@@ -63,7 +63,7 @@ Issue には spec だけを転記し、plan は転記しない。転記する場
   - Priority: ルールに反する可能性がある操作の事前確認
   - Implementation: 依存関係を追加する前の確認
   - Failure Handling: 再現できない場合に修正せず報告すること
-- agent の kickoff に「PR は Draft で作り、本文は AGENTS.md の Git 節のテンプレートに従う。worker.md の PR 規則を上書きする」と書く
+- agent の kickoff に「PR 本文は AGENTS.md の Git 節に従う。worker.md の PR 規則を上書きする」と書く
 
 ## agmsg
 

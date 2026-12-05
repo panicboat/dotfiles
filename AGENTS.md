@@ -10,7 +10,7 @@
 ## Language
 
 - **出力言語**: 日本語
-- **コード・Git**: 英語（変数名・関数名・コメント・コミットメッセージ・PR タイトル）
+- **コード**: 英語（変数名・関数名・コメント）
 - **ドキュメント**: 見出しは英語、本文は日本語
 
 ## Naming
@@ -85,20 +85,9 @@
 
 ## Git
 
-- コミットには `-s`（`--signoff`）を付ける
-- コミットメッセージに `Co-Authored-By` を付けない
-- 新規ブランチの初回 push は `git push -u origin HEAD` で行う
-- 作業ブランチが一区切りしたら push し、`gh pr create --draft` で Draft PR を作る（Draft 以外で作らない）
-- PR・issue を作成する前に、同じ種類のテンプレートを次の順に探し、最初に見つかったものの見出し構成とコメントの指示どおりに本文を書く（`gh pr create --body`・`gh issue create --body` ではテンプレートが自動適用されないため）
-  1. リポジトリ（`.github/pull_request_template.md`・`.github/ISSUE_TEMPLATE/` 等）
-  2. owner の `.github` リポジトリ（`gh api repos/<owner>/.github/contents/<path>`）
-  3. `panicboat/.github`（PR のみ）
-- PR・issue のタイトルに Conventional Commits の type を付ける
-- PR・issue・コメントの本文に書く Issue・PR・コメントの参照（URL・`owner/repo#番号`）は、書き込む先と同じ owner のものだけにする
-- PR・issue の本文は 1 文ごとに改行する。箇条書きの項目は要点 1 文だけにし、理由・補足はその下の階層の項目に分ける
+commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と Claude Code の `gh-guard` hook が検査する。
 
-## Worktree
-
-- リポジトリ内の `.worktrees/<dir>` にディレクトリを作成する。`<dir>` はブランチ名の `/` を `-` に置換した値（例: `feat/login` → `.worktrees/feat-login/`）
-- `.git/info/exclude` に `/.worktrees/` がなければ追加する
-- 新規ブランチは default branch を base に作成する: `git worktree add -b <branch> .worktrees/<dir> origin/<default-branch>`
+- 作業ブランチが一区切りしたら push して Draft PR を作る
+- PR・issue の本文は、`~/.claude/hooks/gh-guard.py template pr|issue` が出力するテンプレートの見出し構成とコメントの指示どおりに書く
+- 箇条書きの項目は要点 1 文だけにし、理由・補足はその下の階層の項目に分ける
+- worktree は `git wt <branch>` で作る
