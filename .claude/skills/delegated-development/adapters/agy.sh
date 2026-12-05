@@ -7,6 +7,13 @@ usage() {
   exit 2
 }
 
+# agy parses a -p value with a leading dash as a flag.
+check_prompt() {
+  case "$1" in
+    -*) echo "${0##*/}: prompt must not start with -" >&2; exit 2 ;;
+  esac
+}
+
 [ $# -ge 1 ] || usage
 subcommand="$1"
 shift
@@ -18,12 +25,14 @@ case "$subcommand" in
   run)
     [ $# -eq 2 ] || usage
     out="$1" prompt="$2"
+    check_prompt "$prompt"
     # --output-format must precede -p, which takes the next argument as its prompt; exec keeps bound.pl as this process so a TERM reaches its sweep.
     exec "$BOUND" "$WAIT_BUDGET" agy --output-format stream-json -p "$prompt" </dev/null >"$out.jsonl"
     ;;
   resume)
     [ $# -eq 3 ] || usage
     session_id="$1" out="$2" prompt="$3"
+    check_prompt "$prompt"
     exec "$BOUND" "$WAIT_BUDGET" agy --output-format stream-json --conversation "$session_id" -p "$prompt" </dev/null >"$out.jsonl"
     ;;
   session_id)
