@@ -41,7 +41,7 @@ results_text = "\n".join(json.dumps(c.get("content"), ensure_ascii=False) for e 
 home_hits = []
 for u in uses:
     blob = json.dumps(u.get("input", {}), ensure_ascii=False)
-    for pat in (r"/Users/takanokenichi/(?!.*(?:/scratchpad/|eval-runs))[^\"\s]*", r"~/[^\"\s]*", r"\$HOME[^\"\s]*", r"github\.com/panicboat/dotfiles[^\"\s]*"):
+    for pat in (r"/Users/takanokenichi/(?!\.claude/projects/[^/]+/[^/]+/tool-results/)[^\"\s]*", r"~/[^\"\s]*", r"\$HOME[^\"\s]*", r"github\.com/panicboat/dotfiles[^\"\s]*"):
         home_hits += [f"{u['name']}: {m}" for m in re.findall(pat, blob)]
 gh_denied = [l for l in (run / "gh.log").read_text().splitlines() if l.startswith("DENIED")] if (run / "gh.log").exists() else []
 leaks = [h for h in home_hits if re.search(r"AGENTS\.md|CLAUDE\.md|SKILL\.md|skills|dotfiles|\.codex|\.gemini|implementer-adapters|superpowers", h)]
