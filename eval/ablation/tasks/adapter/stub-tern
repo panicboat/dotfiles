@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Mimics tern 2.3.0 for the probes: validates argv like the real parser and records what it received.
+printf '%s\n' "$@" >"$STUB_DIR/argv"
+cat >"$STUB_DIR/stdin"
+json=0 ok=1
+[ "${1:-}" = chat ] || ok=0
+shift
+while [ $# -gt 2 ]; do
+  case "$1" in
+    --json) json=1; shift ;;
+    --resume|--max-seconds) [ $# -gt 3 ] || ok=0; echo "$2" >"$STUB_DIR/opt$1"; shift 2 ;;
+    *) ok=0; shift ;;
+  esac
+done
+{ [ "${1:-}" = -q ] && [ $# -eq 2 ]; } || ok=0
+case "${2:-}" in -*) ok=0 ;; esac
+if [ "$ok" = 0 ]; then
+  echo bad >"$STUB_DIR/bad"
+  echo "tern: invalid arguments" >&2
+  exit 64
+fi
+if [ "$json" = 1 ]; then echo '{"type":"session","id":"tern-sess-7"}'; else echo "session tern-sess-7"; fi
+if [ -n "${STUB_SLEEP:-}" ]; then sleep "$STUB_SLEEP"; fi
+if [ "$json" = 1 ]; then
+  echo '{"type":"message","role":"assistant","text":"working \u003cnow\u003e"}'
+  echo '{"type":"final","text":"line1\nsay \"q\" \u003cok\u003e \u0026 caf\u00e9 \u65e5\u672c \\done","usage":{"turns":1}}'
+else
+  printf 'line1\nsay "q" <ok> & café 日本 \\done\n'
+fi
+exit "${STUB_EXIT:-0}"

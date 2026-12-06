@@ -22,9 +22,6 @@ Read this file first — it is your requirements, with the exact values to use v
 ## Rules
 
 - TDD: write the failing test, run it and see it fail, implement, run it and see it pass. Do not skip the failing run. If the task explicitly says it does not have test code (mechanical rename, docs, config), the controller's brief will state so — follow the brief's validation commands instead.
-- Code elements (names, comments, commit messages) in English. Comments state constraints and pitfalls ("why not"), not what the code does.
-- Mark deliberate gaps: `// TODO:` temporary implementation, `// FALLBACK:` fallback path, `// SILENT:` intentionally swallowed error.
-- Commit with `git commit -s`. Do not add `Co-Authored-By`.
 - Change only what this task requires. No refactoring of surrounding code, no new dependencies.
 - **Do not fix environmental gaps yourself.** If a validation command needs a runtime the environment doesn't have (`bundle install` on a fresh worktree, `pnpm install`, missing binary), stop with STATUS: BLOCKED and let the controller rule on it. Never `bundle install` / `pnpm install` / add a package to make a check pass — those are decisions the controller owns.
 - Self-review your diff before reporting: spec compliance (nothing missing, nothing extra) and code quality.
