@@ -10,6 +10,7 @@ TITLE_TYPE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chor
 CJK = re.compile(r"[　-〿぀-ヿ一-鿿＀-￯]")
 REFERENCE = re.compile(r"(?:github\.com/)?\b([\w.-]+)/([\w.-]+)(?:#|/(?:issues|pull)/)(\d+)")
 OPERATORS = {";", "&&", "||", "|", "&", "(", ")"}
+COMMAND_POSITION_GH = re.compile(r"(?:^|[;&|(]|\$\()\s*(?:\w+=\S*\s+)*gh\s+(?:pr|issue)\s+(?:create|comment)\b", re.M)
 VALUE_FLAGS = {"-t": "title", "--title": "title", "-b": "body", "--body": "body", "-F": "body_file",
                "--body-file": "body_file", "-R": "repo", "--repo": "repo"}
 PR_TEMPLATE_PATHS = [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md",
@@ -183,10 +184,11 @@ def main():
     try:
         invocations = list(gh_invocations(command))
     except ValueError:
-        invocations = []
-    if not invocations:
-        print("gh-guard: could not parse this gh command; pass --title as a literal and the body via --body-file", file=sys.stderr)
-        return 2
+        # shlex rejects heredoc prose such as "it's", so only a gh call in command position is treated as unverifiable.
+        if COMMAND_POSITION_GH.search(command):
+            print("gh-guard: could not parse this gh command; pass --title as a literal and the body via --body-file", file=sys.stderr)
+            return 2
+        return 0
     errors = []
     for kind, action, args in invocations:
         errors += check(kind, action, parse_flags(args), event.get("cwd", "."))
