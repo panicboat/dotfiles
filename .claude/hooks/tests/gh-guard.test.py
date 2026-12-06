@@ -69,6 +69,16 @@ class GhGuardTest(unittest.TestCase):
         self.assert_allowed("git status && ls -la")
         self.assert_allowed("gh pr view 3 --json title")
 
+    def test_phrase_inside_a_quoted_argument_passes(self):
+        self.assert_allowed("""printf '%s' '{"command":"gh pr create --title \\"add x\\""}' | jq .""")
+
+    def test_unparsable_command_mentioning_the_phrase_in_prose_passes(self):
+        self.assert_allowed("cat <<EOF\nit's how gh pr create works\nEOF")
+
+    def test_unparsable_command_running_gh_is_denied(self):
+        self.assert_denied("echo it's; gh pr create --title x", "could not parse")
+        self.assert_denied("cat <<EOF\nit's\nEOF\ngh issue comment 3 --body x", "could not parse")
+
     def test_non_bash_tools_pass(self):
         code, _ = self.run_hook("gh pr create --title x", tool="Read")
         self.assertEqual(0, code)
