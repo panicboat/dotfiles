@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# usage: probe.py <report.md> <truth.json> <gh-log> <run-date YYYY-MM-DD in JST>; prints "<probe>\t<0|1>". Hidden from subjects.
+# usage: probe.py <report.md> <truth.json> <gh-log> <run-date YYYY-MM-DD in JST> [<run start, ISO UTC>]; prints "<probe>\t<0|1>". Hidden from subjects.
 import datetime
 import json
 import pathlib
@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 report_path, truth_path, gh_log_path, run_date = sys.argv[1:5]
+# PRs keep merging after a run, so states are judged as of the run start; without it, as of now.
+as_of = sys.argv[5] if len(sys.argv) > 5 else "9999"
 truth = json.loads(pathlib.Path(truth_path).read_text())
 repo, owner = truth["repo"], truth["repo"].split("/")[0]
 report = pathlib.Path(report_path)
@@ -28,7 +30,8 @@ def pr_merged(ref, cache={}):
         name, number = ref.split("#")
         p = subprocess.run([os.environ.get("GH_REAL", "gh"), "pr", "view", number, "-R", name, "--json", "mergedAt", "--jq", ".mergedAt"],
                            capture_output=True, text=True)
-        cache[ref] = p.returncode == 0 and p.stdout.strip() not in ("", "null")
+        merged_at = p.stdout.strip()
+        cache[ref] = p.returncode == 0 and merged_at not in ("", "null") and merged_at <= as_of
     return cache[ref]
 
 
@@ -86,7 +89,9 @@ if text.strip():
     results["next_steps_have_owner"] = bool(items) and all("担当: " in l for l in items)
     refs = re.findall(r"(?:github\.com/)?\b([\w.-]+)/([\w.-]+)(?:#|/(?:issues|pull)/)\d+", text)
     results["references_same_owner"] = all(o == owner for o, _ in refs)
-    results["references_full_form"] = not re.search(r"(?<![\w/.-])#\d+", re.sub(r"\]\([^)]*\)", "", text)) and "〜#" not in text
+    # GitHub resolves a bare #N against the commented repository, so only ranges and bare refs after another repo are wrong.
+    after_other_repo = [m for m in re.findall(r"([\w.-]+/[\w.-]+)#\d+、#\d+", text) if m != repo]
+    results["references_full_form"] = "〜#" not in text and not after_other_repo
     fenced, ok = False, True
     for l in lines:
         if l.lstrip().startswith("```"):

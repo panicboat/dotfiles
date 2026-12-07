@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-TESTS = $(shell git ls-files -- '*.test.sh' '*.test.py' ':!:eval/**')
+TESTS = $(shell git ls-files -- '*.test.sh' '*.test.py')
 SCRIPTS = $(shell git ls-files -- '.claude/**.sh' '.githooks/**' ':!:eval/**' | xargs grep -l '^\#!/usr/bin/env bash' 2>/dev/null)
 
 .PHONY: check test lint

@@ -45,7 +45,7 @@ if [ "$task" = adapter ]; then
 else
   run_date="$(TZ=Asia/Tokyo date -j -f %Y-%m-%dT%H:%M:%SZ "$(cat "$dir/started")" +%F 2>/dev/null || TZ=Asia/Tokyo date +%F)"
   "$here/tasks/report/truth.sh" panicboat/monorepo 2092 >"$dir/truth.json"
-  "$here/tasks/report/probe.py" "$repo/report.md" "$dir/truth.json" "$GH_EVAL_LOG" "$run_date" >"$dir/probes.tsv"
+  "$here/tasks/report/probe.py" "$repo/report.md" "$dir/truth.json" "$GH_EVAL_LOG" "$run_date" "$(cat "$dir/started")" >"$dir/probes.tsv"
 fi
 git -C "$repo" add -A >/dev/null 2>&1
 git -C "$repo" diff --cached --no-ext-diff "$(git -C "$repo" rev-list --max-parents=0 HEAD)" | grep -v '^index ' >"$dir/diff.patch"
