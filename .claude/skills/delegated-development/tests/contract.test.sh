@@ -13,7 +13,7 @@ trap 'rm -rf "$T"' EXIT
 
 for adapter in "$ADAPTERS_DIR"/*.sh; do
   cli="$(basename "$adapter" .sh)"
-  rm -f "$STUB_DIR"/*
+  rm -f "${STUB_DIR:?}"/*
   cat >"$STUB_DIR/$cli" <<'STUBEOF'
 #!/usr/bin/env bash
 cat >"$STUB_DIR/stdin"

@@ -77,3 +77,10 @@
   - 3 つのプローブを `env -u WAIT_BUDGET` で実行するよう直し、全条件の adapter 実行を採点し直した
 - report の判定 rubric: 正解の PR を timeline 由来の 7 件だけにしていたため、判定モデルが panicboat/monorepo#2126・#2147・#2148 を正しく書いたレポートを「根拠のない状態」と減点していた
   - rubric の正解を GitHub の実状態（評価中に作られた Draft PR を含む）に直し、report の 9 件をすべて判定し直した
+- report の `references_full_form` プローブ（評価の後に修正）: 対象リポジトリへの素の `#N` まで違反にしていたが、skill の `validate.py` は GitHub がそれを対象リポジトリの番号として解決するので許している
+  - プローブを skill と同じ基準に直し、report の 9 回を採点し直した（A-3・B-1・C-1・C-2 が +1）
+- report の `states_match_github` プローブ（評価の後に修正）: 採点した時点の PR の状態と比べていたため、評価の後に merge された PR（panicboat/monorepo#2144 など）で結果が変わった
+  - 評価開始時点（`started`）で merge 済みだったかで判定するように直した
+- 上の 2 つを直した後の report の中央値は A 21・B 23・C 9 になり、ルール 3 の「害」（B が A を 2 点上回る）に当たる
+  - プローブの中央値は A・B とも 18 で、差はすべて判定モデルの点（A: 1・3・5、B: 5・5・1）から来ている
+  - ルール 2 は adapter で A が B を 2 点上回るので、ルートの文は削除しない

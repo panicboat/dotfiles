@@ -109,7 +109,7 @@ print_summary() {
   echo "messages: $SNAP_TOTAL"
   while IFS="$TAB" read -r team_name count; do
     [ -n "$team_name" ] || continue
-    if printf '%s' "$SNAP_TEAMS" | grep -qxF -- "$team_name"; then
+    if grep -qxF -- "$team_name" <<<"$SNAP_TEAMS"; then
       printf '  %s: %s\n' "$team_name" "$count"
     else
       printf '  %s: %s (orphan: team dir is gone)\n' "$team_name" "$count"
