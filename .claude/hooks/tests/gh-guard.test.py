@@ -85,38 +85,38 @@ class GhGuardTest(unittest.TestCase):
 
     def test_pr_create_requires_draft(self):
         f = self.body_file(VALID_PR_BODY)
-        self.assert_denied(f'gh pr create --title "feat: add x" --body-file {f}', "--draft")
-        self.assert_allowed(f'gh pr create --draft --title "feat: add x" --body-file {f}')
-        self.assert_allowed(f'cd /tmp && gh pr create -d -t "fix(api): y" -F {f}')
+        self.assert_denied(f'gh pr create -R acme/app --title "feat: add x" --body-file {f}', "--draft")
+        self.assert_allowed(f'gh pr create -R acme/app --draft --title "feat: add x" --body-file {f}')
+        self.assert_allowed(f'cd /tmp && gh pr create -R acme/app -d -t "fix(api): y" -F {f}')
 
     def test_title_needs_conventional_type_and_english(self):
         f = self.body_file(VALID_PR_BODY)
-        self.assert_denied(f'gh pr create --draft --title "add x" --body-file {f}', "Conventional Commits")
-        self.assert_denied(f'gh pr create --draft --title "feat: x を追加" --body-file {f}', "English")
-        self.assert_denied(f'gh issue create --title "x を追加" --body-file {f}', "Conventional Commits")
-        self.assert_allowed(f'gh issue create --title="feat!: drop y" --body-file={f}')
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "add x" --body-file {f}', "Conventional Commits")
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x を追加" --body-file {f}', "English")
+        self.assert_denied(f'gh issue create -R acme/app --title "x を追加" --body-file {f}', "Conventional Commits")
+        self.assert_allowed(f'gh issue create -R acme/app --title="feat!: drop y" --body-file={f}')
 
     def test_fill_is_denied(self):
-        self.assert_denied("gh pr create --draft --fill", "--title")
+        self.assert_denied("gh pr create -R acme/app --draft --fill", "--title")
 
     def test_uncheckable_inline_body_is_denied(self):
-        self.assert_denied('gh pr create --draft --title "feat: x" --body "$(cat <<\'EOF\'\nhi\nEOF\n)"', "--body-file")
+        self.assert_denied('gh pr create -R acme/app --draft --title "feat: x" --body "$(cat <<\'EOF\'\nhi\nEOF\n)"', "--body-file")
 
     def test_literal_inline_body_is_checked(self):
-        self.assert_allowed('gh pr comment 3 --body "LGTM。"')
-        self.assert_denied('gh pr comment 3 --body "直した。次も見る。"', "one sentence per line")
+        self.assert_allowed('gh pr comment 3 -R acme/app --body "LGTM。"')
+        self.assert_denied('gh pr comment 3 -R acme/app --body "直した。次も見る。"', "one sentence per line")
 
     def test_one_sentence_per_line_ignores_code_fences(self):
         f = self.body_file("## Summary\n変える。\n```\na。b\n```\n")
-        self.assert_allowed(f"gh issue comment 5 --body-file {f}")
+        self.assert_allowed(f"gh issue comment 5 -R acme/app --body-file {f}")
         f = self.body_file("## Summary\n- 変える。理由はこれ。\n")
-        self.assert_denied(f"gh issue comment 5 --body-file {f}", "line 2")
+        self.assert_denied(f"gh issue comment 5 -R acme/app --body-file {f}", "line 2")
 
     def test_other_owner_references_are_denied(self):
         f = self.body_file("関連: acme/lib#3 と https://github.com/acme/app/pull/9。\n")
-        self.assert_allowed(f"gh issue comment 5 --body-file {f}")
+        self.assert_allowed(f"gh issue comment 5 -R acme/app --body-file {f}")
         f = self.body_file("関連: other/lib#3\n")
-        self.assert_denied(f"gh issue comment 5 --body-file {f}", "other/lib#3")
+        self.assert_denied(f"gh issue comment 5 -R acme/app --body-file {f}", "other/lib#3")
         f = self.body_file("see https://github.com/other/lib/issues/4\n")
         self.assert_denied(f"gh pr comment 5 -R acme/app --body-file {f}", "other/lib")
 
@@ -124,30 +124,49 @@ class GhGuardTest(unittest.TestCase):
         f = self.body_file("関連: other/lib#3\n")
         self.assert_allowed(f"gh issue comment 5 -R other/lib --body-file {f}")
 
+    def test_target_repo_is_required(self):
+        f = self.body_file(VALID_PR_BODY)
+        self.assert_denied(f'cd /tmp && gh pr create --draft --title "feat: x" --body-file {f}', "--repo")
+        self.assert_denied(f"gh issue comment 5 --body-file {f}", "--repo")
+        self.assert_denied(f"gh pr edit 3 --body-file {f}", "--repo")
+        self.assert_denied("gh pr edit 3 --add-label bug", "--repo")
+        self.assert_allowed("gh pr edit 3 -R acme/app --add-label bug")
+
+    def test_cwd_origin_does_not_widen_the_target_owner(self):
+        f = self.body_file("関連: acme/lib#3\n")
+        self.assert_denied(f"gh issue comment 5 -R other/lib --body-file {f}", "acme/lib#3")
+
+    def test_edit_body_and_title_are_checked(self):
+        f = self.body_file("関連: other/lib#3\n")
+        self.assert_denied(f"gh pr edit 3 -R acme/app --body-file {f}", "other/lib#3")
+        self.assert_denied('gh issue edit 3 -R acme/app --body "直した。次も見る。"', "one sentence per line")
+        self.assert_denied('gh pr edit 3 -R acme/app --title "x を追加"', "Conventional Commits")
+        self.assert_allowed(f"gh pr edit 3 -R acme/app --body-file {self.body_file(VALID_PR_BODY)}")
+
     def test_pr_body_follows_owner_template_headings(self):
         self.put_remote("acme/.github", ".github/pull_request_template.md", PR_TEMPLATE)
         f = self.body_file("## Summary\n変える。\n")
-        self.assert_denied(f'gh pr create --draft --title "feat: x" --body-file {f}', "## Why")
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {f}', "## Why")
         f = self.body_file("## Why\n理由。\n\n## Summary\n変える。\n")
-        self.assert_denied(f'gh pr create --draft --title "feat: x" --body-file {f}', "order")
-        self.assert_allowed(f'gh pr create --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}')
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {f}', "order")
+        self.assert_allowed(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}')
 
     def test_repo_template_wins_over_owner_template(self):
         self.put_remote("acme/.github", ".github/pull_request_template.md", PR_TEMPLATE)
         self.put_remote("acme/app", ".github/pull_request_template.md", "## Changes\n")
-        self.assert_denied(f'gh pr create --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}', "## Changes")
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}', "## Changes")
 
     def test_panicboat_template_is_the_pr_fallback(self):
         self.put_remote("panicboat/.github", ".github/pull_request_template.md", "## Overview\n")
-        self.assert_denied(f'gh pr create --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}', "## Overview")
+        self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}', "## Overview")
 
     def test_issue_body_matches_any_issue_template(self):
         self.put_remote("acme/app", ".github/ISSUE_TEMPLATE/bug.md", "---\nname: bug\n---\n## Steps\n")
         self.put_remote("acme/app", ".github/ISSUE_TEMPLATE/feature.md", "---\nname: feature\n---\n## Problem\n\n## Goal\n")
         f = self.body_file("## Problem\n困る。\n\n## Goal\n直る。\n")
-        self.assert_allowed(f'gh issue create --title "feat: x" --body-file {f}')
+        self.assert_allowed(f'gh issue create -R acme/app --title "feat: x" --body-file {f}')
         f = self.body_file("## Background\n困る。\n")
-        self.assert_denied(f'gh issue create --title "feat: x" --body-file {f}', "template")
+        self.assert_denied(f'gh issue create -R acme/app --title "feat: x" --body-file {f}', "template")
 
     def run_template(self, *args):
         p = subprocess.run([str(HOOK), "template", *args], stdin=subprocess.DEVNULL, capture_output=True, text=True, env=self.env, cwd=self.repo)
