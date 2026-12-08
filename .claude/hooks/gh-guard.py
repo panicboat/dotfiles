@@ -9,8 +9,9 @@ import sys
 TITLE_TYPE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: \S")
 CJK = re.compile(r"[　-〿぀-ヿ一-鿿＀-￯]")
 REFERENCE = re.compile(r"(?:github\.com/)?\b([\w.-]+)/([\w.-]+)(?:#|/(?:issues|pull)/)(\d+)")
+ACTIONS = ("create", "comment", "edit")
 OPERATORS = {";", "&&", "||", "|", "&", "(", ")"}
-COMMAND_POSITION_GH = re.compile(r"(?:^|[;&|(]|\$\()\s*(?:\w+=\S*\s+)*gh\s+(?:pr|issue)\s+(?:create|comment)\b", re.M)
+COMMAND_POSITION_GH = re.compile(r"(?:^|[;&|(]|\$\()\s*(?:\w+=\S*\s+)*gh\s+(?:pr|issue)\s+(?:create|comment|edit)\b", re.M)
 VALUE_FLAGS = {"-t": "title", "--title": "title", "-b": "body", "--body": "body", "-F": "body_file",
                "--body-file": "body_file", "-R": "repo", "--repo": "repo"}
 PR_TEMPLATE_PATHS = [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md",
@@ -26,7 +27,7 @@ def gh_invocations(command):
         if token in OPERATORS:
             while segment and re.fullmatch(r"\w+=.*", segment[0]):
                 segment.pop(0)
-            if len(segment) >= 3 and segment[0] == "gh" and segment[1] in ("pr", "issue") and segment[2] in ("create", "comment"):
+            if len(segment) >= 3 and segment[0] == "gh" and segment[1] in ("pr", "issue") and segment[2] in ACTIONS:
                 yield segment[1], segment[2], segment[3:]
             segment = []
         else:
@@ -124,12 +125,17 @@ def body_errors(body, owner):
 
 
 def check(kind, action, flags, cwd):
+    # The session cwd is not where a `cd dir && gh ...` command runs, so its origin cannot name the target owner.
+    repo = flags.get("repo")
+    if repo is None:
+        return ["pass --repo owner/repo so the target owner is explicit"]
     errors = []
     if action == "create":
         if flags["fill"] or "title" not in flags:
             return ["pass --title and --body-file explicitly instead of --fill"]
         if kind == "pr" and not flags["draft"]:
             errors.append("create pull requests as Draft (--draft)")
+    if "title" in flags:
         if not TITLE_TYPE.match(flags["title"]):
             errors.append(f"title needs a Conventional Commits type: {flags['title']!r}")
         if CJK.search(flags["title"]):
@@ -145,9 +151,6 @@ def check(kind, action, flags, cwd):
         body = flags["body"]
     else:
         return errors
-    repo = flags.get("repo") or origin_repo(cwd)
-    if repo is None:
-        return errors + ["pass --repo owner/repo so references can be checked"]
     errors += body_errors(body, repo.split("/")[0])
     if action == "create":
         source, candidates = templates(kind, repo)
@@ -179,7 +182,7 @@ def main():
     if event.get("tool_name") != "Bash":
         return 0
     command = event.get("tool_input", {}).get("command", "")
-    if not re.search(r"\bgh\s+(pr|issue)\s+(create|comment)\b", command):
+    if not re.search(r"\bgh\s+(pr|issue)\s+(create|comment|edit)\b", command):
         return 0
     try:
         invocations = list(gh_invocations(command))
