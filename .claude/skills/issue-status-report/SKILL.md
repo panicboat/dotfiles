@@ -22,7 +22,8 @@ Issue を読んだ人が「全体像と現在地」「次にやること」「�
 4. 各 PR の状態を取る: `gh pr view <N> -R <owner/repo> --json state,isDraft,mergedAt,reviewDecision,statusCheckRollup,title`
 5. 実環境の状態（クラスタ・クラウド・監視）を確かめられる手段があれば確かめる。確かめられなかったものは「確認していないもの」に書く。
 6. [Output Contract](#output-contract) どおりに下書きをファイルに書き、`"<SKILL_DIR>/validate.py" <owner/repo> <file>` と `"<SKILL_DIR>/pr-states.py" <file>` がどちらも何も出力せず終了コード 0 になるまで直す。
-7. 下書きと `"<SKILL_DIR>/hide-past-reports.sh" <owner/repo> <N> --dry-run` の出力（隠す過去レポートの URL）をユーザーに見せて承認を得る。
+7. AskUserQuestion で投稿の承認を得る。「投稿する」の選択肢の `preview` に下書きのファイルの内容を省略せずに入れ、question に `"<SKILL_DIR>/hide-past-reports.sh" <owner/repo> <N> --dry-run` の出力（隠す過去レポートの URL）を書く。修正を求められたら、下書きを直して手順 6 の検査を通し、この手順をやり直す。
+   - ダイアログが開いている間は、同じターンで先に書いたテキストとツールの出力がユーザーの画面に出ないことがあるため、下書きはダイアログの中に置く。
 8. 投稿の直前に手順 4 をもう一度実行し、状態が変わっていれば下書きを直して手順 6 の検査を再度通す。
 9. `gh issue comment <N> -R <owner/repo> --body-file <file>` で新しいコメントとして投稿し、出力されたコメントの URL を控える。
 10. `"<SKILL_DIR>/unlinked-refs.sh" <owner/repo> <comment URL>` を実行する。終了コードが 1 なら、出力された参照を `owner/repo#番号` に直し、手順 6 の検査を通してから `gh api -X PATCH repos/<owner>/<repo>/issues/comments/<comment_id> -F body=@<file>` でコメントを編集し、終了コードが 0 になるまで繰り返す。
@@ -90,4 +91,5 @@ Issue を読んだ人が「全体像と現在地」「次にやること」「�
 | 「本番の設定はまだ変わっていない」など、確かめていない推論を断定している | 「確認していないもの」に書くか、確かめてから書く |
 | 背景・問題・方針を設計コメントから書き写している | 設計コメントへのリンク 1 行にする |
 | `validate.py` が状態・PR のセルの補足（Draft・承認済み・plan の件数・一部の進み具合）を指摘した | 一部だけ終わった段階は終わった分と残りの分で行を分け、PR の状態や plan の内容は「次にやること」の該当項目の下の階層に書く |
+| 承認を求めるときに、下書きのファイルのパス・変わった点の要約・一部の行だけを見せている | 手順 7 のとおり、下書きのファイルの内容を省略せずに `preview` に入れる |
 | 別リポジトリの Issue・PR を `#番号` で書いている | `owner/repo#番号` で書く。GitHub は `#番号` をコメントのあるリポジトリの番号として解釈し、スクリプトでは書き手の意図を判別できない |
