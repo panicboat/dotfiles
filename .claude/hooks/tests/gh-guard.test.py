@@ -89,12 +89,17 @@ class GhGuardTest(unittest.TestCase):
         self.assert_allowed(f'gh pr create -R acme/app --draft --title "feat: add x" --body-file {f}')
         self.assert_allowed(f'cd /tmp && gh pr create -R acme/app -d -t "fix(api): y" -F {f}')
 
-    def test_title_needs_conventional_type_and_english(self):
+    def test_pr_title_needs_conventional_type_and_english(self):
         f = self.body_file(VALID_PR_BODY)
         self.assert_denied(f'gh pr create -R acme/app --draft --title "add x" --body-file {f}', "Conventional Commits")
         self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x を追加" --body-file {f}', "English")
-        self.assert_denied(f'gh issue create -R acme/app --title "x を追加" --body-file {f}', "Conventional Commits")
+        self.assert_allowed(f'gh pr create -R acme/app --draft --title="feat!: drop y" --body-file={f}')
+
+    def test_issue_title_is_free_form(self):
+        f = self.body_file(VALID_PR_BODY)
+        self.assert_allowed(f'gh issue create -R acme/app --title "x を追加" --body-file {f}')
         self.assert_allowed(f'gh issue create -R acme/app --title="feat!: drop y" --body-file={f}')
+        self.assert_allowed('gh issue edit 3 -R acme/app --title "x を追加"')
 
     def test_fill_is_denied(self):
         self.assert_denied("gh pr create -R acme/app --draft --fill", "--title")
