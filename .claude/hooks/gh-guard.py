@@ -135,7 +135,8 @@ def check(kind, action, flags, cwd):
             return ["pass --title and --body-file explicitly instead of --fill"]
         if kind == "pr" and not flags["draft"]:
             errors.append("create pull requests as Draft (--draft)")
-    if "title" in flags:
+    # Only PR titles become squash commits read by release-please; issue titles have no consumer of the type.
+    if kind == "pr" and "title" in flags:
         if not TITLE_TYPE.match(flags["title"]):
             errors.append(f"title needs a Conventional Commits type: {flags['title']!r}")
         if CJK.search(flags["title"]):
