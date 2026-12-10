@@ -10,7 +10,8 @@ TITLE_TYPE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chor
 CJK = re.compile(r"[　-〿぀-ヿ一-鿿＀-￯]")
 REFERENCE = re.compile(r"(?:github\.com/)?\b([\w.-]+)/([\w.-]+)(?:#|/(?:issues|pull)/)(\d+)")
 ACTIONS = ("create", "comment", "edit")
-OPERATORS = {";", "&&", "||", "|", "&", "(", ")"}
+SEPARATOR_CHARS = ";&|()\n"
+HEREDOC = re.compile(r"(?<!<)<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^\t*\2[ \t]*$", re.S | re.M)
 COMMAND_POSITION_GH = re.compile(r"(?:^|[;&|(]|\$\()\s*(?:\w+=\S*\s+)*gh\s+(?:pr|issue)\s+(?:create|comment|edit)\b", re.M)
 VALUE_FLAGS = {"-t": "title", "--title": "title", "-b": "body", "--body": "body", "-F": "body_file",
                "--body-file": "body_file", "-R": "repo", "--repo": "repo"}
@@ -20,11 +21,15 @@ FALLBACK_PR_TEMPLATE_OWNER = "panicboat"
 
 
 def gh_invocations(command):
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
+    command = HEREDOC.sub(lambda m: f"<<{m.group(2)}{m.group(3)}", command).replace("\\\n", " ")
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=SEPARATOR_CHARS)
+    lexer.whitespace = " \t\r"
+    # shlex comments swallow the trailing newline, which would hide a gh call on the next line.
+    lexer.commenters = ""
     lexer.whitespace_split = True
     segment = []
     for token in list(lexer) + [";"]:
-        if token in OPERATORS:
+        if token and set(token) <= set(SEPARATOR_CHARS):
             while segment and re.fullmatch(r"\w+=.*", segment[0]):
                 segment.pop(0)
             if len(segment) >= 3 and segment[0] == "gh" and segment[1] in ("pr", "issue") and segment[2] in ACTIONS:

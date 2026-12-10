@@ -77,7 +77,23 @@ class GhGuardTest(unittest.TestCase):
 
     def test_unparsable_command_running_gh_is_denied(self):
         self.assert_denied("echo it's; gh pr create --title x", "could not parse")
-        self.assert_denied("cat <<EOF\nit's\nEOF\ngh issue comment 3 --body x", "could not parse")
+        self.assert_denied("echo it's\ngh issue comment 3 --body x", "could not parse")
+
+    def test_gh_on_a_later_line_is_checked(self):
+        self.assert_denied("echo hi\ngh pr create --title x", "--repo")
+        self.assert_denied("cat > b.md <<'EOF'\nhi\nEOF\ngh pr create --title x", "--repo")
+        self.assert_denied("ls # list\ngh pr create --title x", "--repo")
+        self.assert_denied("echo a;\ngh pr create --title x", "--repo")
+
+    def test_heredoc_lines_are_not_commands(self):
+        self.assert_allowed("cat > b.md <<'EOF'\ngh pr create --title x\nEOF\nls")
+        self.assert_allowed("cat > b.md <<-EOF\n\tgh issue comment 3 --body x\n\tEOF\nls")
+        self.assert_denied("cat <<EOF\nit's\nEOF\ngh issue comment 3 --body x", "--repo")
+
+    def test_line_continuation_joins_arguments(self):
+        f = self.body_file(VALID_PR_BODY)
+        self.assert_allowed(f"gh pr create -R acme/app --draft \\\n  --title \\\n  'feat: add x' --body-file {f}")
+        self.assert_denied(f"gh pr create -R acme/app --draft \\\n  --title \\\n  'add x' --body-file {f}", "Conventional Commits")
 
     def test_non_bash_tools_pass(self):
         code, _ = self.run_hook("gh pr create --title x", tool="Read")
