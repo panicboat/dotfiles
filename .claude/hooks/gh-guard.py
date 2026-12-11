@@ -17,7 +17,7 @@ VALUE_FLAGS = {"-t": "title", "--title": "title", "-b": "body", "--body": "body"
                "--body-file": "body_file", "-R": "repo", "--repo": "repo"}
 PR_TEMPLATE_PATHS = [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md",
                      "pull_request_template.md", "docs/pull_request_template.md"]
-FALLBACK_PR_TEMPLATE_OWNER = "panicboat"
+FALLBACK_TEMPLATE_OWNER = "panicboat"
 
 
 def gh_invocations(command):
@@ -80,7 +80,7 @@ def fetch_text(owner_repo, path):
 
 def templates(kind, repo):
     owner = repo.split("/")[0]
-    sources = [repo, f"{owner}/.github"] + ([f"{FALLBACK_PR_TEMPLATE_OWNER}/.github"] if kind == "pr" else [])
+    sources = [repo, f"{owner}/.github", f"{FALLBACK_TEMPLATE_OWNER}/.github"]
     for source in dict.fromkeys(sources):
         if kind == "pr":
             for path in PR_TEMPLATE_PATHS:
@@ -103,7 +103,7 @@ def headings(text):
 
 def template_errors(body, template):
     sections = re.split(r"^## ", template, flags=re.M)[1:]
-    optional = {s.splitlines()[0].strip() for s in sections if re.search(r"なければ消す|remove if none", s)}
+    optional = {s.splitlines()[0].strip() for s in sections if re.search(r"(なければ|なら)消す|remove if none", s)}
     expected, actual = headings(template), headings(body)
     missing = [h for h in expected if h not in actual and h not in optional]
     unknown = [h for h in actual if h not in expected]

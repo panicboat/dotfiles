@@ -181,6 +181,16 @@ class GhGuardTest(unittest.TestCase):
         self.put_remote("panicboat/.github", ".github/pull_request_template.md", "## Overview\n")
         self.assert_denied(f'gh pr create -R acme/app --draft --title "feat: x" --body-file {self.body_file(VALID_PR_BODY)}', "## Overview")
 
+    def test_panicboat_template_is_the_issue_fallback(self):
+        self.put_remote("panicboat/.github", ".github/ISSUE_TEMPLATE/issue.md", "---\nname: Issue\n---\n## Problem\n\n## Goal\n")
+        f = self.body_file("## Background\n困る。\n")
+        self.assert_denied(f'gh issue create -R acme/app --title "x を直す" --body-file {f}', "panicboat/.github/.github/ISSUE_TEMPLATE")
+
+    def test_section_marked_to_remove_when_not_applicable_is_optional(self):
+        self.put_remote("acme/app", ".github/ISSUE_TEMPLATE/issue.md", "## Problem\n\n## Cause\n<!-- 原因がない（新機能など）なら消す -->\n\n## Goal\n")
+        f = self.body_file("## Problem\n困る。\n\n## Goal\n直る。\n")
+        self.assert_allowed(f'gh issue create -R acme/app --title "x を足す" --body-file {f}')
+
     def test_issue_body_matches_any_issue_template(self):
         self.put_remote("acme/app", ".github/ISSUE_TEMPLATE/bug.md", "---\nname: bug\n---\n## Steps\n")
         self.put_remote("acme/app", ".github/ISSUE_TEMPLATE/feature.md", "---\nname: feature\n---\n## Problem\n\n## Goal\n")
@@ -198,6 +208,12 @@ class GhGuardTest(unittest.TestCase):
         code, out = self.run_template("pr")
         self.assertEqual(0, code)
         self.assertEqual("# source: panicboat/.github/.github/pull_request_template.md\n## Overview\n", out)
+
+    def test_template_command_prints_the_issue_fallback(self):
+        self.put_remote("panicboat/.github", ".github/ISSUE_TEMPLATE/issue.md", "## Problem\n")
+        code, out = self.run_template("issue")
+        self.assertEqual(0, code)
+        self.assertEqual("# source: panicboat/.github/.github/ISSUE_TEMPLATE\n## Problem\n", out)
 
     def test_template_command_uses_repo_flag(self):
         self.put_remote("other/.github", ".github/ISSUE_TEMPLATE/bug.md", "## Steps\n")
