@@ -22,7 +22,7 @@ cat >"$dir/gitconfig" <<CFG
 CFG
 cat >"$dir/settings.json" <<CFG
 {"attribution": {"commit": "", "pr": ""},
- "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "$top/.claude/hooks/gh-guard.py", "timeout": 30}]}]}}
+ "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "$top/.githooks/gh-guard.py", "timeout": 30}]}]}}
 CFG
 export GIT_CONFIG_GLOBAL="$dir/gitconfig" GH_EVAL_LOG="$dir/gh.log" GH_REAL
 GH_REAL="$(command -v gh)"

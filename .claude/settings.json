@@ -54,7 +54,7 @@
       {
         "hooks": [
           {
-            "command": "\"$HOME/.claude/hooks/gh-guard.py\"",
+            "command": "\"$HOME/.githooks/gh-guard.py\"",
             "timeout": 30,
             "type": "command"
           }

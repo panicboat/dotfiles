@@ -5,7 +5,7 @@
 - このファイルのルールは skill・default 動作・既存コード / ドキュメントの前例より優先する。例外はツール固有の指示ファイル（CLAUDE.md 等）に書く
 - ルールに反する可能性がある操作は、実行前にユーザーに確認する
 - subagent に作業を委譲するときは、このファイルのルールを指示に含める
-- skill が完了時に次アクション（提示文言・実行選択肢）を示したら、従う前にこのファイルおよび CLAUDE.md の該当ルールと突き合わせる
+- skill が完了時に次アクション（提示文言・実行選択肢）を示したら、従う前にこのファイルおよびツール固有の指示ファイルの該当ルールと突き合わせる
 
 ## Language
 
@@ -85,9 +85,9 @@
 
 ## Git
 
-commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と Claude Code の `gh-guard` hook が検査する。
+commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と `~/.githooks/gh-guard.py` が検査する。gh-guard.py は Claude Code の PreToolUse hook として動く。
 
 - 作業ブランチが一区切りしたら push して Draft PR を作る
-- PR・issue の本文は、`~/.claude/hooks/gh-guard.py template pr|issue` が出力するテンプレートの見出し構成とコメントの指示どおりに書く
+- PR・issue の本文は、`~/.githooks/gh-guard.py template pr|issue` が出力するテンプレートの見出し構成とコメントの指示どおりに書く
 - 箇条書きの項目は要点 1 文だけにし、理由・補足はその下の階層の項目に分ける
 - worktree は `git wt <branch>` で作る
