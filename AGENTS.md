@@ -39,11 +39,11 @@
 
 ## References
 
-Issue・PR を参照するときは `#N` だけで書かず、リポジトリを `owner/repo` で明示する。
+Issue・PR を参照するときは、素の `#N` を書かない。素の `#N` は、表示する場所のリポジトリの Issue・PR にリンクされる。
 
-- チャット出力では Markdown リンクで書く
-  - Issue: `[owner/repo#N](https://github.com/owner/repo/issues/N)`
-  - PR: `[owner/repo#N](https://github.com/owner/repo/pull/N)`
+- チャット出力では、参照のたびに URL 付きの Markdown リンクで書く
+  - Issue: `[#N](https://github.com/owner/repo/issues/N)`
+  - PR: `[#N](https://github.com/owner/repo/pull/N)`
 - commit message・PR / issue の本文・コメントでは `owner/repo#N` と書く
   - GitHub が自動でリンクにする
 
