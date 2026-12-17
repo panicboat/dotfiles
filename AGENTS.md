@@ -45,7 +45,6 @@ Issue・PR を参照するときは、素の `#N` を書かない。素の `#N` 
   - Issue: `[#N](https://github.com/owner/repo/issues/N)`
   - PR: `[#N](https://github.com/owner/repo/pull/N)`
 - commit message・PR / issue の本文・コメントでは `owner/repo#N` と書く
-  - GitHub が自動でリンクにする
 
 ## Instructions
 
