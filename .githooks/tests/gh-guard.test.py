@@ -65,6 +65,31 @@ class GhGuardTest(unittest.TestCase):
         self.assertEqual(2, code, err)
         self.assertIn(fragment, err)
 
+    def run_antigravity_hook(self, command, tool="run_command", cwd_arg=None):
+        args = {"CommandLine": command, **({"Cwd": cwd_arg} if cwd_arg else {})}
+        payload = json.dumps({"hookEventName": "PreToolUse", "cwd": str(self.repo), "toolCall": {"id": "call_1", "name": tool, "args": args}})
+        p = subprocess.run([str(HOOK)], input=payload, capture_output=True, text=True, env=self.env, cwd=self.repo)
+        self.assertEqual(0, p.returncode, p.stderr)
+        return json.loads(p.stdout)
+
+    def test_antigravity_denial_is_a_decision_on_stdout(self):
+        result = self.run_antigravity_hook("gh pr comment 3 --body x")
+        self.assertEqual("deny", result["decision"])
+        self.assertIn("pass --repo", result["reason"])
+
+    def test_antigravity_allowed_command_returns_an_empty_decision(self):
+        self.assertEqual({}, self.run_antigravity_hook("gh pr comment 3 --repo acme/app --body ok"))
+
+    def test_antigravity_tools_other_than_run_command_pass(self):
+        self.assertEqual({}, self.run_antigravity_hook("gh pr comment 3 --body x", tool="view_file"))
+
+    def test_antigravity_cwd_argument_resolves_the_body_file(self):
+        sub = self.repo / "sub"
+        sub.mkdir()
+        (sub / "body.md").write_text("一文目。二文目。\n")
+        result = self.run_antigravity_hook("gh pr comment 3 --repo acme/app --body-file body.md", cwd_arg=str(sub))
+        self.assertIn("one sentence per line", result["reason"])
+
     def test_unrelated_commands_pass(self):
         self.assert_allowed("git status && ls -la")
         self.assert_allowed("gh pr view 3 --json title")
