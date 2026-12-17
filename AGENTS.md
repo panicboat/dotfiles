@@ -37,6 +37,16 @@
 - source-of-truth（helmfile / lockfile / Terraform 等）で取得できる値は書かない。設計意図に基づく安定値（retention・mode・識別子 等）は書く
 - 1コメントは1行に収める（docstring も書かない）。収まらない非自明な制約は design doc / README に書き、コードには要点と参照を残す
 
+## References
+
+Issue・PR を参照するときは `#N` だけで書かず、リポジトリを `owner/repo` で明示する。
+
+- チャット出力では Markdown リンクで書く
+  - Issue: `[owner/repo#N](https://github.com/owner/repo/issues/N)`
+  - PR: `[owner/repo#N](https://github.com/owner/repo/pull/N)`
+- commit message・PR / issue の本文・コメントでは `owner/repo#N` と書く
+  - GitHub が自動でリンクにする
+
 ## Instructions
 
 ルール・prompt・subagent への指示に適用する。
