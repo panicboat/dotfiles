@@ -13,3 +13,11 @@ hooks = true
 [desktop]
 conversationDetailMode = "STEPS_PROSE"
 enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "ultra", "max"]
+
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '"$HOME/.githooks/gh-guard.py"'
+timeout = 30
