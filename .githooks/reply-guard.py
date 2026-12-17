@@ -10,6 +10,7 @@ URL = re.compile(r"https?://\S+")
 HTML_ENTITY = re.compile(r"&#\d+;")
 JAPANESE = re.compile(r"[぀-ヿ一-鿿]")
 LATIN = re.compile(r"[A-Za-z]")
+REFERENCE = re.compile(r"(?:[\w.-]+/)?[\w.-]*#\d+\b")
 # Replies the operator corrected scored at most 0.004 Japanese characters per Latin letter; Japanese replies scored at least 0.6.
 MIN_JAPANESE_RATIO = 0.1
 # Short replies such as "Done." carry too few letters to judge.
@@ -26,6 +27,12 @@ def errors(message):
     latin = len(LATIN.findall(text))
     if latin >= MIN_LATIN_LETTERS and len(JAPANESE.findall(text)) < latin * MIN_JAPANESE_RATIO:
         found.append("rewrite the whole reply in Japanese (AGENTS.md Language); keep code, commands and identifiers as they are")
+    references = sorted(set(REFERENCE.findall(text)))
+    if references:
+        found.append(
+            "write each issue or PR reference as a Markdown link such as [#N](https://github.com/owner/repo/pull/N) "
+            f"(AGENTS.md References): {', '.join(references)}"
+        )
     return found
 
 

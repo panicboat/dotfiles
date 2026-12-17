@@ -56,6 +56,30 @@ class ReplyGuardTest(unittest.TestCase):
     def test_allows_short_english_reply(self):
         self.assert_allowed("Done.")
 
+    def test_blocks_bare_issue_number(self):
+        self.assert_blocked("サブ Issue を 12 件作り、#113942 に紐付けました。", "#113942")
+
+    def test_blocks_issue_number_without_owner(self):
+        self.assert_blocked("app#170574 で、3 つとも済ませました。", "app#170574")
+
+    def test_blocks_owner_qualified_reference_without_link(self):
+        self.assert_blocked("acme/app#2731 は閉じました。", "acme/app#2731")
+
+    def test_allows_linked_references(self):
+        self.assert_allowed(
+            "[#2727](https://github.com/acme/app/pull/2727) と "
+            "[acme/app#2730](https://github.com/acme/app/pull/2730) を作りました。"
+        )
+
+    def test_ignores_numbers_inside_code_and_html_entities(self):
+        self.assert_allowed("`#123` は色の番号で、&#8212; は文字参照です。見出しの # 1 もそのままです。")
+
+    def test_reports_both_violations_in_one_reason(self):
+        code, out = run_hook("I linked the sub-issues to #113942 and verified through the API that all twelve of them are still open and linked.")
+        self.assertEqual("block", out.get("decision"))
+        self.assertIn("in Japanese", out["reason"])
+        self.assertIn("#113942", out["reason"])
+
     def test_allows_rewrite_after_a_block(self):
         self.assert_allowed(ENGLISH_REPORT, stop_hook_active=True)
 

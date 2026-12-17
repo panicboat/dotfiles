@@ -106,5 +106,6 @@ Issue・PR を参照するときは、素の `#N` を書かない。素の `#N` 
 | ルール | 検査する仕組み |
 |---|---|
 | Language: 出力言語 | `~/.githooks/reply-guard.py`（Claude Code の Stop hook） |
+| References: チャット出力 | `~/.githooks/reply-guard.py`（Claude Code の Stop hook） |
 | commit message の Signed-off-by・英語・Co-Authored-By の禁止 | `~/.githooks/commit-msg` |
 | PR / issue のタイトル・本文・Draft・`--repo` | `~/.githooks/gh-guard.py` |
