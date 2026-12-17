@@ -61,6 +61,17 @@
         ],
         "matcher": "Bash"
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "\"$HOME/.githooks/reply-guard.py\"",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
     ]
   },
   "inputNeededNotifEnabled": true,

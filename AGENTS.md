@@ -94,9 +94,18 @@ Issue・PR を参照するときは、素の `#N` を書かない。素の `#N` 
 
 ## Git
 
-commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と `~/.githooks/gh-guard.py` が検査する。
-
 - 作業ブランチが一区切りしたら push して Draft PR を作る
 - PR・issue の本文は、`~/.githooks/gh-guard.py template pr|issue` が出力するテンプレートの見出し構成とコメントの指示どおりに書く
 - 箇条書きの項目は要点 1 文だけにし、理由・補足はその下の階層の項目に分ける
 - worktree は `git wt <branch>` で作る
+
+## Enforcement
+
+次のルールは仕組みが検査し、違反すると理由に直し方を書いて拒否する。この表にないルールを検査する仕組みはない。
+
+| ルール | 検査する仕組み |
+|---|---|
+| Language: 出力言語 | `~/.githooks/reply-guard.py`（Claude Code の Stop hook） |
+| References: チャット出力 | `~/.githooks/reply-guard.py`（Claude Code の Stop hook） |
+| commit message の Signed-off-by・英語・Co-Authored-By の禁止 | `~/.githooks/commit-msg` |
+| PR / issue のタイトル・本文・Draft・`--repo` | `~/.githooks/gh-guard.py` |
