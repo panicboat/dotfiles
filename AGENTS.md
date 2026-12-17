@@ -85,7 +85,7 @@
 
 ## Git
 
-commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と `~/.githooks/gh-guard.py` が検査する。gh-guard.py は Claude Code の PreToolUse hook として動く。
+commit message・PR / issue のタイトルと本文の規則は `~/.githooks/commit-msg` と `~/.githooks/gh-guard.py` が検査する。gh-guard.py は Claude Code・Codex・Antigravity CLI の PreToolUse hook として動く。
 
 - 作業ブランチが一区切りしたら push して Draft PR を作る
 - PR・issue の本文は、`~/.githooks/gh-guard.py template pr|issue` が出力するテンプレートの見出し構成とコメントの指示どおりに書く

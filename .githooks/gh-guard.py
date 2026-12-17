@@ -181,28 +181,47 @@ def print_template(args):
     return 0
 
 
-def main():
-    if sys.argv[1:2] == ["template"]:
-        return print_template(sys.argv[2:])
-    event = json.load(sys.stdin)
+def tool_call(event):
+    if "toolCall" in event:
+        call = event["toolCall"]
+        if call.get("name") != "run_command":
+            return None
+        args = call.get("args", {})
+        return args.get("CommandLine", ""), args.get("Cwd") or event.get("cwd", ".")
     if event.get("tool_name") != "Bash":
-        return 0
-    command = event.get("tool_input", {}).get("command", "")
+        return None
+    return event.get("tool_input", {}).get("command", ""), event.get("cwd", ".")
+
+
+def command_errors(command, cwd):
     if not re.search(r"\bgh\s+(pr|issue)\s+(create|comment|edit)\b", command):
-        return 0
+        return []
     try:
         invocations = list(gh_invocations(command))
     except ValueError:
         # shlex rejects heredoc prose such as "it's", so only a gh call in command position is treated as unverifiable.
         if COMMAND_POSITION_GH.search(command):
-            print("gh-guard: could not parse this gh command; pass --title as a literal and the body via --body-file", file=sys.stderr)
-            return 2
-        return 0
+            return ["could not parse this gh command; pass --title as a literal and the body via --body-file"]
+        return []
     errors = []
     for kind, action, args in invocations:
-        errors += check(kind, action, parse_flags(args), event.get("cwd", "."))
+        errors += check(kind, action, parse_flags(args), cwd)
+    return errors
+
+
+def main():
+    if sys.argv[1:2] == ["template"]:
+        return print_template(sys.argv[2:])
+    event = json.load(sys.stdin)
+    call = tool_call(event)
+    errors = command_errors(*call) if call else []
+    message = "\n".join(f"gh-guard: {e}" for e in errors)
+    if "toolCall" in event:
+        # Antigravity CLI treats a non-zero exit as a hook failure and runs the tool anyway.
+        print(json.dumps({"decision": "deny", "reason": message} if errors else {}))
+        return 0
     if errors:
-        print("\n".join(f"gh-guard: {e}" for e in errors), file=sys.stderr)
+        print(message, file=sys.stderr)
         return 2
     return 0
 
