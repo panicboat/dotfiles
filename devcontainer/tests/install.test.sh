@@ -13,6 +13,30 @@ unset GIT_CONFIG_GLOBAL
 mkdir -p "$HOME" "$STUB_DIR"
 PATH="$STUB_DIR:/usr/bin:/bin"
 
+cat >"$STUB_DIR/curl" <<'STUBEOF'
+#!/usr/bin/env bash
+url="${*: -1}"
+echo "$url" >>"$STUB_DIR/curl.log"
+[ "$url" = "${STUB_CURL_FAIL_URL:-}" ] && exit 22
+case "$url" in
+  https://claude.ai/install.sh) name=claude ;;
+  https://chatgpt.com/codex/install.sh) name=codex ;;
+  https://antigravity.google/cli/install.sh) name=agy ;;
+  *) exit 22 ;;
+esac
+upper="$(echo "$name" | tr '[:lower:]' '[:upper:]')"
+cat <<INSTALLER
+mkdir -p "\$HOME/.local/bin"
+cat >"\$HOME/.local/bin/$name" <<'CLI'
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >>"\$STUB_DIR/$name.log"
+exit "\${STUB_${upper}_EXIT:-0}"
+CLI
+chmod +x "\$HOME/.local/bin/$name"
+INSTALLER
+STUBEOF
+chmod +x "$STUB_DIR/curl"
+
 mkdir -p "$HOME/.claude" && echo stale >"$HOME/.claude/settings.json"
 "$REPO/devcontainer/install.sh" >"$T/run1.out" 2>&1; assert_eq first_run_exit 0 "$?"
 assert_eq links_claude_settings "$REPO/.claude/settings.json" "$(readlink "$HOME/.claude/settings.json")"
@@ -27,5 +51,14 @@ assert_eq skips_gitconfig_link no "$([ -L "$HOME/.gitconfig" ] && echo yes || ec
 assert_eq gitconfig_hooks_path "~/.githooks" "$(git -C "$HOME" config --get core.hooksPath)"
 "$REPO/devcontainer/install.sh" >"$T/run2.out" 2>&1; assert_eq second_run_exit 0 "$?"
 assert_eq include_added_once 1 "$(git config --global --get-all include.path | grep -c "$REPO/.gitconfig")"
+
+assert_eq installs_three_clis 3 "$(wc -l <"$STUB_DIR/curl.log" | tr -d ' ')"
+assert_eq installed_claude_on_path "$HOME/.local/bin/claude" "$(PATH="$HOME/.local/bin:$PATH" command -v claude)"
+"$REPO/devcontainer/install.sh" >/dev/null 2>&1
+assert_eq rerun_skips_installed_clis 3 "$(wc -l <"$STUB_DIR/curl.log" | tr -d ' ')"
+rm -rf "$HOME/.local/bin" && : >"$STUB_DIR/curl.log"
+STUB_CURL_FAIL_URL=https://chatgpt.com/codex/install.sh "$REPO/devcontainer/install.sh" >"$T/fail.out" 2>&1; assert_eq cli_failure_exit 1 "$?"
+assert_eq other_clis_still_installed yes "$([ -x "$HOME/.local/bin/agy" ] && echo yes || echo no)"
+assert_eq reports_install_clis_failure 1 "$(grep -c 'install.sh: failed steps: install-clis' "$T/fail.out")"
 
 finish
