@@ -51,10 +51,35 @@ install_clis() {
   return "$status"
 }
 
+enabled_plugins() {
+  python3 -c 'import json, sys
+for plugin_id, enabled in json.load(open(sys.argv[1])).get("enabledPlugins", {}).items():
+    if enabled is True:
+        print(plugin_id)' "$DOTFILES_DIR/.claude/settings.json"
+}
+
+install_claude_plugins() {
+  local plugins plugin_id status=0
+  # `claude plugin install` cannot resolve extraKnownMarketplaces until a session start registers them.
+  CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude --setting-sources user -p /usage >/dev/null || status=1
+  plugins="$(enabled_plugins)" || return 1
+  for plugin_id in $plugins; do
+    claude plugin install "$plugin_id" || status=1
+  done
+  return "$status"
+}
+
+warn_missing_prerequisites() {
+  command -v python3 >/dev/null 2>&1 || echo "install.sh: python3 not found; hooks in .githooks will not run" >&2
+  return 0
+}
+
 main() {
   run_step link-configs link_configs
   run_step gitconfig include_gitconfig
   run_step install-clis install_clis
+  run_step claude-plugins install_claude_plugins
+  warn_missing_prerequisites
   if [ -n "$FAILED_STEPS" ]; then
     echo "install.sh: failed steps:$FAILED_STEPS" >&2
     return 1

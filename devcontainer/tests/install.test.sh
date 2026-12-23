@@ -30,6 +30,7 @@ mkdir -p "\$HOME/.local/bin"
 cat >"\$HOME/.local/bin/$name" <<'CLI'
 #!/usr/bin/env bash
 printf '%s\n' "\$*" >>"\$STUB_DIR/$name.log"
+if [ "\$1" = --setting-sources ] && [ "\${CLAUDE_CODE_SYNC_PLUGIN_INSTALL:-}" != 1 ]; then echo sync-env-missing >>"\$STUB_DIR/$name.log"; fi
 exit "\${STUB_${upper}_EXIT:-0}"
 CLI
 chmod +x "\$HOME/.local/bin/$name"
@@ -60,5 +61,14 @@ rm -rf "$HOME/.local/bin" && : >"$STUB_DIR/curl.log"
 STUB_CURL_FAIL_URL=https://chatgpt.com/codex/install.sh "$REPO/devcontainer/install.sh" >"$T/fail.out" 2>&1; assert_eq cli_failure_exit 1 "$?"
 assert_eq other_clis_still_installed yes "$([ -x "$HOME/.local/bin/agy" ] && echo yes || echo no)"
 assert_eq reports_install_clis_failure 1 "$(grep -c 'install.sh: failed steps: install-clis' "$T/fail.out")"
+
+expected_installs="$(jq -r '.enabledPlugins | to_entries[] | select(.value) | "plugin install \(.key)"' "$REPO/.claude/settings.json" | sort)"
+assert_eq syncs_marketplaces_first "--setting-sources user -p /usage" "$(head -1 "$STUB_DIR/claude.log")"
+assert_eq sync_sets_env 0 "$(grep -c sync-env-missing "$STUB_DIR/claude.log")"
+assert_eq installs_enabled_plugins "$expected_installs" "$(grep '^plugin install ' "$STUB_DIR/claude.log" | sort -u)"
+rm -rf "$HOME/.claude"
+STUB_CLAUDE_EXIT=1 "$REPO/devcontainer/install.sh" >"$T/plugin-fail.out" 2>&1; assert_eq plugin_failure_exit 1 "$?"
+assert_eq links_despite_plugin_failure "$REPO/.claude/settings.json" "$(readlink "$HOME/.claude/settings.json")"
+assert_eq reports_claude_plugins_failure 1 "$(grep -c 'install.sh: failed steps: claude-plugins' "$T/plugin-fail.out")"
 
 finish
