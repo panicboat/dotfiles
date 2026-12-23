@@ -2,8 +2,7 @@
 set -u
 
 DOTFILES_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PATH="$HOME/.local/bin:$PATH"
-export PATH
+LOCAL_BIN="$HOME/.local/bin"
 FAILED_STEPS=""
 
 run_step() {
@@ -13,10 +12,12 @@ run_step() {
 }
 
 link_configs() {
-  local path status=0
+  local paths path status=0
+  paths="$(git -C "$DOTFILES_DIR" ls-files -- .claude .codex .gemini .githooks AGENTS.md)" || return 1
+  [ -n "$paths" ] || return 1
   while IFS= read -r path; do
     mkdir -p "$HOME/$(dirname "$path")" && ln -sfn "$DOTFILES_DIR/$path" "$HOME/$path" || status=1
-  done < <(git -C "$DOTFILES_DIR" ls-files -- .claude .codex .gemini .githooks AGENTS.md)
+  done <<<"$paths"
   return "$status"
 }
 
@@ -38,11 +39,11 @@ installer_for() {
 install_clis() {
   local cli url interpreter script status=0
   for cli in claude codex agy; do
-    command -v "$cli" >/dev/null 2>&1 && continue
+    { command -v "$cli" || [ -x "$LOCAL_BIN/$cli" ]; } >/dev/null 2>&1 && continue
     read -r url interpreter <<<"$(installer_for "$cli")"
     # Downloaded before piping so a failed download is not masked by the interpreter's exit status.
     if script="$(curl -fsSL "$url")"; then
-      printf '%s\n' "$script" | "$interpreter" || status=1
+      printf '%s\n' "$script" | CODEX_NON_INTERACTIVE=1 "$interpreter" || status=1
     else
       echo "install.sh: download failed: $url" >&2
       status=1
@@ -78,6 +79,8 @@ main() {
   run_step link-configs link_configs
   run_step gitconfig include_gitconfig
   run_step install-clis install_clis
+  # Added only after the installers ran: they skip writing PATH to shell profiles when it is already set.
+  PATH="$LOCAL_BIN:$PATH"
   run_step claude-plugins install_claude_plugins
   warn_missing_prerequisites
   if [ -n "$FAILED_STEPS" ]; then

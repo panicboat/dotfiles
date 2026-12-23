@@ -26,6 +26,8 @@ case "$url" in
 esac
 upper="$(echo "$name" | tr '[:lower:]' '[:upper:]')"
 cat <<INSTALLER
+case ":\$PATH:" in *":\$HOME/.local/bin:"*) echo "$name on-path" ;; *) echo "$name off-path" ;; esac >>"\$STUB_DIR/installer-path.log"
+echo "$name \${CODEX_NON_INTERACTIVE:-unset}" >>"\$STUB_DIR/installer-env.log"
 mkdir -p "\$HOME/.local/bin"
 cat >"\$HOME/.local/bin/$name" <<'CLI'
 #!/usr/bin/env bash
@@ -70,5 +72,12 @@ rm -rf "$HOME/.claude"
 STUB_CLAUDE_EXIT=1 "$REPO/devcontainer/install.sh" >"$T/plugin-fail.out" 2>&1; assert_eq plugin_failure_exit 1 "$?"
 assert_eq links_despite_plugin_failure "$REPO/.claude/settings.json" "$(readlink "$HOME/.claude/settings.json")"
 assert_eq reports_claude_plugins_failure 1 "$(grep -c 'install.sh: failed steps: claude-plugins' "$T/plugin-fail.out")"
+
+assert_eq installers_run_without_local_bin_on_path 0 "$(grep -c on-path "$STUB_DIR/installer-path.log")"
+assert_eq codex_installer_non_interactive "codex 1" "$(grep '^codex ' "$STUB_DIR/installer-env.log" | sort -u)"
+
+mkdir -p "$T/nogit" && cp -R "$REPO/devcontainer" "$T/nogit/"
+"$T/nogit/devcontainer/install.sh" >"$T/nogit.out" 2>&1; assert_eq nogit_exit 1 "$?"
+assert_eq reports_link_configs_failure_without_git 1 "$(grep -c 'install.sh: failed steps: link-configs' "$T/nogit.out")"
 
 finish
